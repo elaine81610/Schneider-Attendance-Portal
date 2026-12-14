@@ -53,8 +53,6 @@
     .modify-diet-toggle { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-sub); margin-top: 8px; cursor: pointer; }
     .custom-diet-input { margin-top: 8px; display: none; }
     .custom-diet-input input { width: 100%; padding: 10px; font-size: 0.88rem; border: 1px solid var(--border); border-radius: 8px; }
-    .dinner-options { display: flex; gap: 16px; margin-top: 8px; }
-    .dinner-option-label { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--text-main); cursor: pointer; }
     .leave-box { background: #ffffff; border: 1px solid #f2c7c7; padding: 12px; border-radius: 10px; margin: 12px 0; font-size: 0.85rem; color: var(--btn-absent); display: none; }
     .leave-box input { width: 100%; padding: 10px; font-size: 0.88rem; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; }
     .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
@@ -128,18 +126,6 @@
             </label>
             <div id="customDietInput" class="custom-diet-input">
               <input type="text" id="dietNote" placeholder="例如：改為全素 / 不吃牛肉">
-            </div>
-          </div>
-
-          <div id="dinnerBox" class="diet-box">
-            <div style="font-weight:700; color:var(--primary);">是否出席晚上聚餐？</div>
-            <div class="dinner-options">
-              <label class="dinner-option-label">
-                <input type="radio" name="dinnerChoice" value="參加聚餐" checked> 參加聚餐
-              </label>
-              <label class="dinner-option-label">
-                <input type="radio" name="dinnerChoice" value="不參加"> 不參加
-              </label>
             </div>
           </div>
 
@@ -331,10 +317,6 @@
       document.getElementById('customDietInput').style.display = 'none';
       document.getElementById('dietNote').value = '';
       
-      // 重置聚餐選項為預設「參加聚餐」並顯示區塊
-      document.querySelector('input[name="dinnerChoice"][value="參加聚餐"]').checked = true;
-      document.getElementById('dinnerBox').style.display = 'block';
-      
       document.getElementById('dietBox').style.display = 'block';
       document.getElementById('leaveBox').style.display = 'none';
       document.getElementById('leaveReasonInput').value = '';
@@ -353,7 +335,6 @@
       if (!isLeaveMode) {
         isLeaveMode = true;
         document.getElementById('leaveBox').style.display = 'block';
-        document.getElementById('dinnerBox').style.display = 'none'; // 請假時隱藏聚餐選項
         document.getElementById('leaveReasonInput').focus();
         showStatus('請填寫請假事由後，再次點擊「請假」送出。', '');
         return;
@@ -374,13 +355,6 @@
         finalDiet = customDiet + " (已修改)";
       }
 
-      // 取得聚餐選擇
-      let dinnerChoice = '不參加 (課程請假)';
-      if (status === '確定出席') {
-        const selectedRadio = document.querySelector('input[name="dinnerChoice"]:checked');
-        dinnerChoice = selectedRadio ? selectedRadio.value : '參加聚餐';
-      }
-
       showStatus('資料傳送中...', '');
 
       const payload = {
@@ -390,8 +364,7 @@
         name: selectedStudent.name,
         status: status,
         diet: finalDiet,
-        leaveReason: leaveReason,
-        dinner: dinnerChoice
+        leaveReason: leaveReason
       };
 
       fetch(GAS_API_URL, {
@@ -402,8 +375,7 @@
       })
       .then(() => {
         const displaySession = currentSessionText || '本次';
-        const dinnerMsg = status === '確定出席' ? `<br>晚上聚餐：${dinnerChoice}` : '';
-        showStatus(`${selectedStudent.company} ${selectedStudent.name} 您好<br>已成功登記【${displaySession}】為：${status}${dinnerMsg}！`, 'success');
+        showStatus(`${selectedStudent.company} ${selectedStudent.name} 您好<br>已成功登記【${displaySession}】為：${status}！`, 'success');
         document.getElementById('actionCard').style.display = 'none';
       })
       .catch(err => {
